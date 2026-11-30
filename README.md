@@ -1,17 +1,18 @@
 # Neon Jeopardy
 
-A single-page Jeopardy game for social nights. Black background with neon text.
+A Jeopardy game for social nights, with a black background and neon text.
 
-- **Present mode:** click a point value, show the answer, give or take points for each team.
-- **Edit mode:** add questions, answers, pictures and videos, change point values, manage teams.
-- Optional edit password (stored in the browser only, not real security).
-- Full screen button (or press F).
+**Play it (shared live board): https://claude.ai/artifact/M65vuvV8gV2pyj7JrK6Qw7**
 
-Everything is saved in the browser you use, so set up and play on the same device.
-Pictures and videos come from files on your device (videos under 80 MB).
+Open the link above to use the shared version. Edits, scores and open questions show up for everyone
+watching in real time. Viewers need to be signed in to Claude, and the owner controls who can edit.
 
-## Run it
+- **Present:** click a point value, show the answer, give or take points for each team.
+- **Watch:** see the board, scores and open question live without changing anything.
+- **Edit:** add questions, answers, pictures and videos, change point values, manage teams.
+- Optional edit password and a full screen button (or press F).
 
-Open `index.html` in a browser, or host it free with GitHub Pages
-(Settings > Pages > Deploy from a branch > main > / (root)).
-The neon font loads from Google Fonts, so it needs an internet connection.
+## This repo
+
+`index.html` is a stand-alone copy that saves only in the browser you use. It does not share a board
+between devices. Use the link above for the shared version.

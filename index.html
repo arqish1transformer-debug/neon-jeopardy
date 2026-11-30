@@ -82,6 +82,9 @@ nav{display:flex;gap:6px;flex-wrap:wrap}
 .award .t{border:2px solid var(--c);border-radius:12px;padding:8px 12px}
 .award .t b{display:block;margin-bottom:6px;color:var(--c)}
 .note{position:fixed;left:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--n4);background:#000;padding:2px 8px;border-radius:8px;z-index:6}.note:empty{display:none}
+#app.fill{display:flex;flex-direction:column;min-height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#app.fill .wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+#app.fill .board{flex:1;grid-template-rows:auto;grid-auto-rows:1fr;align-content:stretch}
 </style>
 </head>
 <body>
@@ -115,6 +118,7 @@ function go(s){if(cur&&cur.ro)closeModal();screen=s;clearTimeout(introT);render(
 
 function render(){
   const h=screen==='home'?home():screen==='intro'?intro():screen==='play'?playScreen():screen==='watch'?playScreen(true):editScreen();
+  $('#app').className=(screen==='play'||screen==='watch')?'fill':'';
   $('#app').innerHTML=h+'<div id="note" class="note" role="status"></div>';showNote();
   const f=$('#pw');if(screen==='home'&&login&&f)f.focus();
 }

@@ -2,19 +2,18 @@
 
 A Jeopardy game for social nights, with a black background and neon text.
 
-**Play it: https://claude.ai/artifact/M65vuvV8gV2pyj7JrK6Qw7**
+**Open it: https://arqish1transformer-debug.github.io/neon-jeopardy/**
 
-Everyone who has access to the page works on the same board. When one person edits, the others see the change.
+No Claude account is needed. Everyone who opens the link works on the same board, and edits show up for everyone.
 
 - **Present:** click a point value, show the answer, give or take points for each team.
-- **Edit:** add questions, answers, pictures and videos, change point values, manage teams. Optional shared edit password.
+- **Edit:** add questions and answers, a picture from your device or a YouTube link, change point values, manage teams. Optional shared edit password.
 - Full screen button (or press F).
 
-## Access
+## Setup
 
-The board is stored on the Claude page, so people need to be signed in to Claude and have access to it.
-The owner shares the page and gives editors Contributor access.
-If two people type at the very same moment, the last save wins.
-The edit password is a simple lock, not real security.
+The shared board is stored in a free Firebase Firestore database. Put your Firebase web app settings in `firebase-config.js`.
+Until that is done the site works, but only saves on each device.
 
-The GitHub Pages site just forwards to the page above.
+The edit password is a simple lock, not real security. If two people type at the very same moment, the last save wins.
+Pictures are shrunk before they are saved, and videos are added as YouTube links.

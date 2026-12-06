@@ -5,15 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Neon Jeopardy</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Monoton&display=swap">
-<script src="firebase-config.js"></script>
-<script type="module">
-if(window.FIREBASE_CONFIG){try{
-  const{initializeApp}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
-  const{getFirestore,doc,setDoc,onSnapshot}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
-  const db=getFirestore(initializeApp(window.FIREBASE_CONFIG));
-  window.claude={use:async n=>n!=='db'?null:{doc:p=>{const[c,i]=p.split('/');const r=doc(db,c,i);return{set:d=>setDoc(r,d),onSnapshot:(cb,eb)=>onSnapshot(r,s=>cb({exists:s.exists(),data:()=>s.data(),metadata:s.metadata}),eb)}}}};
-}catch(e){console.error(e)}}
-window.__fbready=true;window.dispatchEvent(new Event('fbready'));
+<script>
+/* shared board storage (Supabase). The key below is the public "anon" key, safe to be in a web page. */
+(function(){
+const SB='https://bkzmoubrrnoiqnqxpagw.supabase.co/rest/v1/board',K="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJrem1vdWJycm5vaXFucXhwYWd3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NjAzMTUsImV4cCI6MjExMjAzNjMxNX0.teELQgvNXqcUg1EwMSQsQLz3eF6YckhJ48EKgKs2lss";
+const H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'};
+window.claude={use:async n=>n!=='db'?null:{doc:()=>({
+  set:async d=>{const r=await fetch(SB+'?on_conflict=id',{method:'POST',headers:{...H,Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:'main',data:d,updated_at:new Date().toISOString()})});if(!r.ok)throw new Error(r.status)},
+  onSnapshot:(cb,eb)=>{let last,first=true;
+    async function tick(){try{const r=await fetch(SB+'?id=eq.main&select=updated_at',{headers:H});if(!r.ok)throw new Error(r.status);const a=await r.json();const u=a[0]&&a[0].updated_at;
+      if(first||u!==last){first=false;last=u;if(!a.length)cb({exists:false,data:()=>null,metadata:{}});else{const r2=await fetch(SB+'?id=eq.main&select=data',{headers:H});const b=await r2.json();cb({exists:true,data:()=>b[0].data,metadata:{}})}}}
+    catch(e){if(eb)eb(e)}
+    setTimeout(tick,2000)}
+    tick();return()=>{}}
+})}};
+window.__fbready=true;
+})();
 </script>
 <style>
 :root{--bg:#000;--panel:#0b0b0f;--line:#3a3a4a;--text:#fff;--muted:#b9b9cc;
@@ -124,7 +131,7 @@ function ytHtml(k){const id=ytId(k.yt);return id?`<iframe src="https://www.youtu
 const msrc=m=>m.d||'/_blob/'+m.id;
 function showNote(){const n=$('#note');if(n)n.textContent=note}
 function save(){dirty=true;clearTimeout(saveT);saveT=setTimeout(async()=>{try{const d=await idb();d.transaction('s','readwrite').objectStore('s').put(S,'state')}catch(e){}
-  if(DB){if(JSON.stringify(S).length>950000){note='The board is too big to share. Remove some pictures.';showNote();dirty=false;return}try{await DB.doc('jeopardy/board').set(S);lastWrite=Date.now();note=''}catch(e){note='Could not save to the shared board, so changes only show on your screen.'}showNote()}dirty=false},250)}
+  if(DB){if(JSON.stringify(S).length>2000000){note='The board is too big to share. Remove some pictures.';showNote();dirty=false;return}try{await DB.doc('jeopardy/board').set(S);lastWrite=Date.now();note=''}catch(e){note='Could not save to the shared board, so changes only show on your screen.'}showNote()}dirty=false},250)}
 async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('nj:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'p:'+btoa(unescape(encodeURIComponent(s)))}}
 
 function go(s){if(cur&&cur.ro)closeModal();screen=s;clearTimeout(introT);render();if(s==='intro'){const quick=matchMedia('(prefers-reduced-motion:reduce)').matches;introT=setTimeout(()=>go(mode==='edit'?'edit':'play'),quick?1500:4800)}if(s==='watch')syncLive();window.scrollTo(0,0)}
@@ -280,7 +287,7 @@ load().then(s=>{if(!DB&&norm(s)&&screen==='home')render()});
 (async()=>{
   await Promise.race([new Promise(r=>{if(window.__fbready)r();else window.addEventListener('fbready',r,{once:true})}),new Promise(r=>setTimeout(r,8000))]);
   try{DB=await window.claude.use('db');AS=await window.claude.use('assets')}catch(e){}
-  if(!DB){note=window.FIREBASE_CONFIG?'Could not reach the shared board. Saving on this device only.':'The shared board is not set up yet. Saving on this device only.';showNote();return}
+  if(!DB){note='Could not reach the shared board. Saving on this device only.';showNote();return}
   const timer=setTimeout(()=>{note='The shared board can’t be reached yet. Showing what is saved on this device.';showNote()},10000);
   DB.doc('jeopardy/board').onSnapshot(snap=>{clearTimeout(timer);if(snap.metadata&&snap.metadata.hasPendingWrites)return;
     if(!snap.exists){load().then(s=>{if(norm(s)&&screen!=='intro')render()});return}

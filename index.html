@@ -190,7 +190,8 @@ function editor(){
     c.clues.forEach((k,r)=>{
       h+=`<div class="row"><label>${S.vals[r]}</label><div><textarea data-f="q" data-c="${i}" data-r="${r}" placeholder="Question or clue" aria-label="Question for ${S.vals[r]}">${esc(k.q)}</textarea>
       <input type="text" data-f="a" data-c="${i}" data-r="${r}" value="${esc(k.a)}" placeholder="Answer" aria-label="Answer for ${S.vals[r]}">
-      <div class="inline" style="margin-top:8px"><label class="btn" style="cursor:pointer">${k.m?'Replace':'Add'} picture<input type="file" accept="image/*,video/*" data-file data-c="${i}" data-r="${r}" hidden></label>${k.m?`<button class="btn" data-act="clearmedia" data-c="${i}" data-r="${r}">Remove picture</button>`:''}</div>
+      <div class="inline" style="margin-top:8px"><label class="btn" style="cursor:pointer">${k.ai?'Replace':'Add'} answer picture<input type="file" accept="image/*" data-ans data-c="${i}" data-r="${r}" hidden></label>${k.ai?`<button class="btn" data-act="clearans" data-c="${i}" data-r="${r}">Remove answer picture</button>`:''}</div>${k.ai?`<img class="prev" src="${k.ai}" alt="">`:''}
+      <div class="inline" style="margin-top:8px"><label class="btn" style="cursor:pointer">${k.m?'Replace':'Add'} question picture<input type="file" accept="image/*,video/*" data-file data-c="${i}" data-r="${r}" hidden></label>${k.m?`<button class="btn" data-act="clearmedia" data-c="${i}" data-r="${r}">Remove question picture</button>`:''}</div>
       <input type="text" data-f="yt" data-c="${i}" data-r="${r}" value="${esc(k.yt||'')}" placeholder="YouTube link (optional)" aria-label="YouTube link for ${S.vals[r]}">
       ${k.m?(k.m.t==='image'?`<img class="prev" src="${msrc(k.m)}" alt="">`:`<video class="prev" src="${msrc(k.m)}" controls></video>`):''}</div></div>`;
     });
@@ -207,7 +208,7 @@ function showModal(){
   m.hidden=false;
   m.innerHTML=`<div class="dlg" style="--c:${col(c)}" role="dialog" aria-modal="true" aria-label="Question"><div class="big neon" style="--c:${col(c)}">${esc(S.cats[c].name)} ${v}</div>${media}${ytHtml(k)}
   <div class="q">${k.q?esc(k.q):'No question yet. Add one in Edit mode.'}</div>
-  ${shown?`<div class="ans">${esc(k.a)||'No answer entered'}</div>`:cur.ro?'':`<button class="btn solid" data-act="reveal">Show answer</button>`}
+  ${shown?`<div class="ans">${esc(k.a)||(k.ai?'':'No answer entered')}</div>${k.ai?`<img src="${k.ai}" alt="">`:''}`:cur.ro?'':`<button class="btn solid" data-act="reveal">Show answer</button>`}
   <div class="award">${cur.ro?'':S.teams.map((t,i)=>`<div class="t" style="--c:${col(i+1)}"><b>${esc(t.name)}</b><button class="btn good" data-act="right" data-t="${i}">+${v}</button> <button class="btn bad" data-act="wrong" data-t="${i}" ${wrong.includes(i)?'disabled':''}>-${v}</button></div>`).join('')}</div>
   ${cur.ro?'':'<div class="inline" style="justify-content:center;margin-top:16px"><button class="btn" data-act="skipq">Nobody got it</button><button class="btn" data-act="close">Back to board</button></div>'}</div>`;
   if(!cur.ro)pushLive();
@@ -253,6 +254,7 @@ document.addEventListener('click',async e=>{
   else if(a==='addrow'){S.vals.push(S.vals[S.vals.length-1]+100);S.cats.forEach(x=>x.clues.push(blank()))}
   else if(a==='delrow'){if(!confirm('Remove the last row and its questions?'))return;S.vals.pop();S.cats.forEach(x=>x.clues.pop())}
   else if(a==='clearmedia'){S.cats[c].clues[r].m=null}
+  else if(a==='clearans'){S.cats[c].clues[r].ai=null}
   save();render();
 });
 document.addEventListener('input',e=>{
@@ -262,6 +264,7 @@ document.addEventListener('input',e=>{
   else if(f==='tscore')S.teams[t].score=parseInt(v)||0;else if(f==='val')S.vals[r]=parseInt(v)||0;
   save();
 });
+document.addEventListener('change',e=>{const el=e.target;if(!el.hasAttribute('data-ans')||!el.files[0])return;const f=el.files[0],c=+el.dataset.c,r=+el.dataset.r;if(!f.type.startsWith('image/')){alert('Please choose a picture.');return}shrink(f).then(d=>{S.cats[c].clues[r].ai=d;save();render()}).catch(()=>alert('Could not read that picture.'))});
 document.addEventListener('change',e=>{
   const el=e.target;if(!el.hasAttribute('data-file')||!el.files[0])return;
   const file=el.files[0],c=+el.dataset.c,r=+el.dataset.r;
